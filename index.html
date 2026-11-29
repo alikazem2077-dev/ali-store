@@ -100,6 +100,13 @@
       min-height: 62px;
       overflow: hidden;
     }
+    .ad-banner-300x250 {
+      width: 100%;
+      max-width: 320px;
+      min-height: 262px;
+      margin: 15px auto;
+      overflow: hidden;
+    }
     .ad-banner-placeholder {
       width: 100%;
       min-height: 90px;
@@ -216,6 +223,8 @@
       padding: 25px;
       text-align: center;
       position: relative;
+      max-height: 92vh;
+      overflow-y: auto;
     }
     .close-modal {
       position: absolute;
@@ -300,7 +309,7 @@
     <div class="apps-grid" id="appsGrid"></div>
   </main>
 
-  <!-- مساحة إعلان سفلي (ضع كود وحدة إعلانية أخرى هنا عند إنشائها) -->
+  <!-- مساحة إعلان سفلي -->
   <div class="ad-container">
     <div class="ad-banner ad-banner-placeholder" id="bottom-ad">
       مساحة إعلانية سفلية — ضع كود وحدة إعلانية أخرى هنا
@@ -314,10 +323,8 @@
       <h3 id="modalAppName" style="margin-bottom: 8px;">اسم التطبيق</h3>
       <p style="color: var(--text-muted); font-size: 0.9rem;">جاري تجهيز رابط التحميل المباشر والآمن...</p>
 
-      <!-- إعلان داخل نافذة التحميل (يفضل ربطه بوحدة 300x250 مستقلة) -->
-      <div class="ad-banner ad-banner-placeholder" style="margin: 15px 0; min-height: 120px;">
-        مساحة إعلان نافذة التحميل (300x250) — ضع كود وحدة إعلانية مستقلة هنا
-      </div>
+      <!-- إعلان نافذة التحميل Adsterra بمقاس 300x250 -->
+      <div class="ad-banner ad-banner-300x250" id="modal-ad-slot"></div>
 
       <div id="timerBox">
         <div class="countdown-circle" id="countdown">5</div>
@@ -371,6 +378,7 @@
 
     let currentCategory = "الكل";
     let timerInterval;
+    let modalAdLoaded = false;
 
     function renderApps(list) {
       const grid = document.getElementById("appsGrid");
@@ -416,6 +424,47 @@
       renderApps(filtered);
     }
 
+    function loadModalAd() {
+      if (modalAdLoaded) return;
+      const slot = document.getElementById("modal-ad-slot");
+      if (!slot) return;
+
+      const iframe = document.createElement("iframe");
+      iframe.width = "300";
+      iframe.height = "250";
+      iframe.scrolling = "no";
+      iframe.frameBorder = "0";
+      iframe.style.border = "0";
+      iframe.style.maxWidth = "100%";
+
+      iframe.srcdoc = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <style>
+            html, body { margin: 0; padding: 0; width: 300px; height: 250px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: transparent; }
+          </style>
+        </head>
+        <body>
+          <script>
+            atOptions = {
+              'key' : 'fac5620d4da8991b7a1f33c5b4edc8f2',
+              'format' : 'iframe',
+              'height' : 250,
+              'width' : 300,
+              'params' : {}
+            };
+          <\/script>
+          <script data-cfasync="false" src="https://bellnewyork.org/22/fac5620d4da8991b7a1f33c5b4edc8f2"><\/script>
+        </body>
+        </html>
+      `;
+
+      slot.innerHTML = "";
+      slot.appendChild(iframe);
+      modalAdLoaded = true;
+    }
+
     function openDownloadModal(id) {
       const app = appsData.find(a => a.id === id);
       if (!app) return;
@@ -430,6 +479,7 @@
       let seconds = 5;
       document.getElementById("countdown").textContent = seconds;
       document.getElementById("downloadModal").classList.add("active");
+      loadModalAd();
 
       timerInterval = setInterval(() => {
         seconds--;
