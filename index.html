@@ -100,6 +100,16 @@
       min-height: 62px;
       overflow: hidden;
     }
+    .ad-banner-468x60 {
+      width: 100%;
+      max-width: 488px;
+      min-height: 74px;
+      overflow: hidden;
+    }
+    .ad-banner-468x60 iframe {
+      max-width: 100%;
+      border-radius: 8px;
+    }
     .ad-banner-300x250 {
       width: 100%;
       max-width: 320px;
@@ -107,9 +117,8 @@
       margin: 15px auto;
       overflow: hidden;
     }
-    .ad-banner-placeholder {
-      width: 100%;
-      min-height: 90px;
+    .ad-banner-300x250 iframe {
+      border-radius: 12px;
     }
 
     /* التصنيفات */
@@ -280,7 +289,7 @@
     </div>
   </header>
 
-  <!-- إعلان بانر Adsterra بمقاس 320x50 -->
+  <!-- إعلان بانر Adsterra العلوي بمقاس 320x50 -->
   <div class="ad-container">
     <div class="ad-banner ad-banner-320x50" id="top-ad">
       <script>
@@ -309,10 +318,19 @@
     <div class="apps-grid" id="appsGrid"></div>
   </main>
 
-  <!-- مساحة إعلان سفلي -->
+  <!-- إعلان بانر Adsterra السفلي بمقاس 468x60 -->
   <div class="ad-container">
-    <div class="ad-banner ad-banner-placeholder" id="bottom-ad">
-      مساحة إعلانية سفلية — ضع كود وحدة إعلانية أخرى هنا
+    <div class="ad-banner ad-banner-468x60" id="bottom-ad">
+      <script>
+        atOptions = {
+          'key' : '2043e4a01cf0eb73b5aa29faa47bf327',
+          'format' : 'iframe',
+          'height' : 60,
+          'width' : 468,
+          'params' : {}
+        };
+      </script>
+      <script data-cfasync="false" src="https://bellnewyork.org/22/2043e4a01cf0eb73b5aa29faa47bf327"></script>
     </div>
   </div>
 
