@@ -19,7 +19,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.6; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
 
     /* الهيدر */
     header {
@@ -78,19 +78,31 @@
       max-width: 1200px;
       margin: 20px auto;
       padding: 0 20px;
+      display: flex;
+      justify-content: center;
     }
     .ad-banner {
       background: repeating-linear-gradient(45deg, #131a2a, #131a2a 10px, #161f33 10px, #161f33 20px);
       border: 1px dashed #334155;
       border-radius: 12px;
-      min-height: 90px;
+      min-height: 60px;
       display: flex;
       align-items: center;
       justify-content: center;
       color: var(--text-muted);
       font-size: 0.9rem;
       text-align: center;
-      padding: 10px;
+      padding: 8px;
+    }
+    .ad-banner-320x50 {
+      width: 100%;
+      max-width: 340px;
+      min-height: 62px;
+      overflow: hidden;
+    }
+    .ad-banner-placeholder {
+      width: 100%;
+      min-height: 90px;
     }
 
     /* التصنيفات */
@@ -259,10 +271,19 @@
     </div>
   </header>
 
-  <!-- مساحة إعلان علوي (ضع كود الإعلان هنا) -->
+  <!-- إعلان بانر Adsterra بمقاس 320x50 -->
   <div class="ad-container">
-    <div class="ad-banner" id="top-ad">
-      مساحة إعلانية علوية (728x90) — ضع كود إعلان AdSense أو Adsterra هنا
+    <div class="ad-banner ad-banner-320x50" id="top-ad">
+      <script>
+        atOptions = {
+          'key' : '34012f947e723e49535c9e224dd97734',
+          'format' : 'iframe',
+          'height' : 50,
+          'width' : 320,
+          'params' : {}
+        };
+      </script>
+      <script data-cfasync="false" src="https://bellnewyork.org/22/34012f947e723e49535c9e224dd97734"></script>
     </div>
   </div>
 
@@ -279,10 +300,10 @@
     <div class="apps-grid" id="appsGrid"></div>
   </main>
 
-  <!-- مساحة إعلان سفلي (ضع كود الإعلان هنا) -->
+  <!-- مساحة إعلان سفلي (ضع كود وحدة إعلانية أخرى هنا عند إنشائها) -->
   <div class="ad-container">
-    <div class="ad-banner" id="bottom-ad">
-      مساحة إعلانية سفلية — ضع كود الإعلان هنا
+    <div class="ad-banner ad-banner-placeholder" id="bottom-ad">
+      مساحة إعلانية سفلية — ضع كود وحدة إعلانية أخرى هنا
     </div>
   </div>
 
@@ -293,9 +314,9 @@
       <h3 id="modalAppName" style="margin-bottom: 8px;">اسم التطبيق</h3>
       <p style="color: var(--text-muted); font-size: 0.9rem;">جاري تجهيز رابط التحميل المباشر والآمن...</p>
 
-      <!-- إعلان داخل نافذة التحميل (أعلى نسبة نقر) -->
-      <div class="ad-banner" style="margin: 15px 0; min-height: 120px;">
-        مساحة إعلان نافذة التحميل (300x250) — ضع كود الإعلان هنا
+      <!-- إعلان داخل نافذة التحميل (يفضل ربطه بوحدة 300x250 مستقلة) -->
+      <div class="ad-banner ad-banner-placeholder" style="margin: 15px 0; min-height: 120px;">
+        مساحة إعلان نافذة التحميل (300x250) — ضع كود وحدة إعلانية مستقلة هنا
       </div>
 
       <div id="timerBox">
