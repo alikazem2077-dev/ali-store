@@ -48,6 +48,15 @@
       align-items: center;
       gap: 10px;
     }
+    .logo-img {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #1e293b;
+      flex-shrink: 0;
+    }
     .logo span {
       background: linear-gradient(135deg, var(--primary), var(--accent));
       -webkit-background-clip: text;
@@ -319,7 +328,10 @@
 
   <header>
     <div class="nav-container">
-      <div class="logo">🚀 <span>متجر علي كاظم</span></div>
+      <div class="logo">
+        <img src="ali.png" alt="متجر علي كاظم" class="logo-img">
+        <span>متجر علي كاظم</span>
+      </div>
       <div class="search-box">
         <input type="text" id="searchInput" placeholder="ابحث عن تطبيق أو لعبة..." oninput="filterApps()">
       </div>
