@@ -269,6 +269,43 @@
       margin-top: 15px;
     }
 
+    /* شعارات حسابات التواصل الاجتماعي */
+    .social-links {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .social-logo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: 0.2s;
+    }
+    .social-logo-link:hover {
+      background: var(--surface-hover);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+    .social-logo-img {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #1e293b;
+      flex-shrink: 0;
+    }
+
     footer {
       border-top: 1px solid var(--border);
       padding: 25px 20px;
@@ -354,6 +391,16 @@
   </div>
 
   <footer>
+    <div class="social-links">
+      <a href="https://t.me/Alikazem200" class="social-logo-link" target="_blank" rel="noopener noreferrer">
+        <img src="telegram.png" alt="تليجرام" class="social-logo-img">
+        <span>تليجرام</span>
+      </a>
+      <a href="https://www.tiktok.com/@ali.kazem70" class="social-logo-link" target="_blank" rel="noopener noreferrer">
+        <img src="tiktok.png" alt="تيك توك" class="social-logo-img">
+        <span>تيك توك</span>
+      </a>
+    </div>
     جميع الحقوق محفوظة &copy; 2026 — <strong>متجر علي كاظم</strong>
   </footer>
 
