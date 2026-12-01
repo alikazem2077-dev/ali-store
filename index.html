@@ -503,7 +503,8 @@
 
   <script>
     // ========================================================
-    // قائمة التطبيقات: العداد يبدأ من 0 الحقيقي ويزيد مع كل تحميل
+    // قائمة التطبيقات: رقم البداية لكل تطبيق يطابق Releases
+    // ويزداد العدد (+1) كلما حمّل شخص التطبيق
     // ========================================================
     const appsData = [
       {
@@ -512,7 +513,7 @@
         category: "تطبيقات",
         version: "1.0",
         size: "29.38 MB",
-        baseDownloads: 0,
+        baseDownloads: 1,
         icon: "img_1793667103213.jpg",
         description: "تطبيق رياضي لمتابعة قنوات البث المباشر وجدول المباريات بسهولة وسرعة.",
         screenshots: [
@@ -529,7 +530,7 @@
         category: "ألعاب",
         version: "V1.0",
         size: "122 MB",
-        baseDownloads: 0,
+        baseDownloads: 2,
         icon: "1795953819936.jpg",
         description: "منصة ألعاب سحابية لتشغيل الألعاب على الهاتف بسلاسة ودون الحاجة لإمكانات عالية.",
         screenshots: [
@@ -546,7 +547,7 @@
         category: "ألعاب",
         version: "8.3.5",
         size: "130.48 MB",
-        baseDownloads: 0,
+        baseDownloads: 4,
         icon: "256.png",
         description: "منصة ألعاب سحابية لتشغيل الألعاب على الهاتف بسلاسة ودون الحاجة لإمكانات عالية.",
         screenshots: [
@@ -563,7 +564,7 @@
         category: "ألعاب",
         version: "1.2.20",
         size: "160 MB",
-        baseDownloads: 0,
+        baseDownloads: 11,
         icon: "99.png",
         description: "منصة ألعاب سحابية لتشغيل الألعاب على الهاتف بسلاسة وسرعة.",
         screenshots: [
@@ -580,14 +581,18 @@
     let timerInterval;
     let modalAdLoaded = false;
 
-    function getLocalCount(app) {
-      const saved = localStorage.getItem(`ali_store_dl_real_${app.id}`);
-      const parsed = saved ? parseInt(saved, 10) : app.baseDownloads;
-      return Number.isNaN(parsed) ? app.baseDownloads : parsed;
+    function getExtraDownloads(app) {
+      const saved = localStorage.getItem(`ali_store_extra_v3_${app.id}`);
+      const parsed = saved ? parseInt(saved, 10) : 0;
+      return Number.isNaN(parsed) ? 0 : parsed;
     }
 
-    function setLocalCount(app, value) {
-      localStorage.setItem(`ali_store_dl_real_${app.id}`, String(value));
+    function setExtraDownloads(app, extraCount) {
+      localStorage.setItem(`ali_store_extra_v3_${app.id}`, String(Math.max(0, extraCount)));
+    }
+
+    function getDisplayDownloads(app) {
+      return app.baseDownloads + getExtraDownloads(app);
     }
 
     function formatDownloads(num) {
@@ -595,8 +600,8 @@
     }
 
     async function syncSharedCounter(app, increment = false) {
-      const key = `ali_store_real_dl_${app.id}`;
-      const localVal = getLocalCount(app);
+      const key = `ali_store_app_v3_${app.id}`;
+      const currentExtra = getExtraDownloads(app);
       const endpoint = increment
         ? `https://api.counterapi.dev/v1/alikazem2077-dev/${key}/up`
         : `https://api.counterapi.dev/v1/alikazem2077-dev/${key}`;
@@ -606,12 +611,12 @@
         if (!res.ok) throw new Error("Counter unavailable");
         const data = await res.json();
         if (typeof data.count === "number") {
-          setLocalCount(app, data.count);
+          setExtraDownloads(app, data.count);
           filterApps();
         }
       } catch (_) {
         if (increment) {
-          setLocalCount(app, localVal + 1);
+          setExtraDownloads(app, currentExtra + 1);
           filterApps();
         }
       }
@@ -624,7 +629,7 @@
         return;
       }
       grid.innerHTML = list.map(app => {
-        const countText = formatDownloads(getLocalCount(app));
+        const countText = formatDownloads(getDisplayDownloads(app));
         return `
           <div class="app-card" onclick="openDownloadModal(${app.id})">
             <div>
@@ -775,4 +780,3 @@
   </script>
 </body>
 </html>
-
