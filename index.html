@@ -173,6 +173,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      cursor: pointer;
     }
     .app-card:hover {
       transform: translateY(-4px);
@@ -220,7 +221,7 @@
     }
     .download-btn:hover { background: var(--primary-hover); }
 
-    /* نافذة التحميل المنبثقة */
+    /* نافذة التحميل وصور التطبيق */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -236,7 +237,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 20px;
-      max-width: 480px;
+      max-width: 500px;
       width: 100%;
       padding: 25px;
       text-align: center;
@@ -254,6 +255,71 @@
       font-size: 1.5rem;
       cursor: pointer;
     }
+
+    /* معرض 4 صور للتطبيق */
+    .screenshots-section {
+      margin: 14px 0 10px;
+      text-align: right;
+    }
+    .screenshots-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .screenshots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .screenshot-thumb {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0b0f19;
+      cursor: zoom-in;
+      transition: 0.2s;
+    }
+    .screenshot-thumb:hover {
+      border-color: var(--primary);
+      transform: scale(1.02);
+    }
+
+    /* معاينة الصورة المكبرة */
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1200;
+      padding: 20px;
+    }
+    .lightbox-overlay.active { display: flex; }
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 85vh;
+      border-radius: 14px;
+      border: 1px solid #334155;
+      object-fit: contain;
+    }
+    .close-lightbox {
+      position: absolute;
+      top: 18px;
+      left: 20px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
     .countdown-circle {
       width: 70px;
       height: 70px;
@@ -383,23 +449,35 @@
     </div>
   </div>
 
-  <!-- نافذة التحميل مع العد التنازلي والإعلان -->
+  <!-- نافذة تفاصيل التطبيق وصوره مع العد التنازلي والإعلان -->
   <div class="modal-overlay" id="downloadModal">
     <div class="modal">
       <button class="close-modal" onclick="closeModal()">&times;</button>
-      <h3 id="modalAppName" style="margin-bottom: 8px;">اسم التطبيق</h3>
-      <p style="color: var(--text-muted); font-size: 0.9rem;">جاري تجهيز رابط التحميل المباشر والآمن...</p>
+      <h3 id="modalAppName" style="margin-bottom: 6px;">اسم التطبيق</h3>
+      <p id="modalAppDesc" style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 10px;"></p>
+
+      <!-- معرض 4 صور توضيحية للتطبيق -->
+      <div class="screenshots-section" id="screenshotsSection" style="display: none;">
+        <div class="screenshots-title">📸 صور من داخل التطبيق:</div>
+        <div class="screenshots-grid" id="screenshotsGrid"></div>
+      </div>
 
       <!-- إعلان نافذة التحميل Adsterra بمقاس 300x250 -->
       <div class="ad-banner ad-banner-300x250" id="modal-ad-slot"></div>
 
       <div id="timerBox">
         <div class="countdown-circle" id="countdown">5</div>
-        <p style="font-size: 0.85rem; color: var(--text-muted);">يرجى الانتظار بضع ثوانٍ...</p>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">يرجى الانتظار بضع ثوانٍ لتجهيز رابط التحميل...</p>
       </div>
 
       <a href="#" id="finalDownloadBtn" class="final-link" target="_blank">⬇️ اضغط هنا لبدء التحميل الآن</a>
     </div>
+  </div>
+
+  <!-- نافذة تكبير الصورة التوضيحية -->
+  <div class="lightbox-overlay" id="lightboxOverlay" onclick="closeLightbox()">
+    <button class="close-lightbox" onclick="closeLightbox()">&times;</button>
+    <img src="" alt="معاينة الصورة" class="lightbox-img" id="lightboxImg" onclick="event.stopPropagation()">
   </div>
 
   <footer>
@@ -418,7 +496,7 @@
 
   <script>
     // ========================================================
-    // قائمة التطبيقات: العنصر الأول يظهر أولاً دائماً
+    // قائمة التطبيقات: كل تطبيق مرتبط بأربع صور توضيحية
     // ========================================================
     const appsData = [
       {
@@ -429,6 +507,12 @@
         size: "29.38 MB",
         icon: "img_1793667103213.jpg",
         description: "تطبيق رياضي لمتابعة قنوات البث المباشر وجدول المباريات بسهولة وسرعة.",
+        screenshots: [
+          "ali1.png",
+          "ali2.png",
+          "ali3.png",
+          "ali4.png"
+        ],
         downloadUrl: "https://github.com/alikazem2077-dev/ali-store/releases/download/V1.0/Ali.Kazem.Live.apk"
       },
       {
@@ -439,6 +523,12 @@
         size: "122 MB",
         icon: "1795953819936.jpg",
         description: "منصة ألعاب سحابية لتشغيل الألعاب على الهاتف بسلاسة ودون الحاجة لإمكانات عالية.",
+        screenshots: [
+          "Xigua1.png",
+          "Xigua2.png",
+          "Xigua3.png",
+          "Xigua4.png"
+        ],
         downloadUrl: "https://github.com/alikazem2077-dev/ali-store/releases/download/V1.0/Xigua.Cloud.Gaming.apk"
       },
       {
@@ -449,6 +539,12 @@
         size: "130.48 MB",
         icon: "256.png",
         description: "منصة ألعاب سحابية لتشغيل الألعاب على الهاتف بسلاسة ودون الحاجة لإمكانات عالية.",
+        screenshots: [
+          "Lexiang1.png",
+          "Lexiang2.png",
+          "Lexiang3.png",
+          "Lexiang4.png"
+        ],
         downloadUrl: "https://github.com/alikazem2077-dev/ali-store/releases/download/V1.0/Lexiang.Cloud.Gaming.apk"
       },
       {
@@ -459,6 +555,12 @@
         size: "160 MB",
         icon: "99.png",
         description: "منصة ألعاب سحابية لتشغيل الألعاب على الهاتف بسلاسة وسرعة.",
+        screenshots: [
+          "MoHe1.png",
+          "MoHe2.png",
+          "MoHe3.png",
+          "MoHe4.png"
+        ],
         downloadUrl: "https://github.com/alikazem2077-dev/ali-store/releases/download/V1.0/MoHe.Cloud.Gaming.apk"
       }
     ];
@@ -474,7 +576,7 @@
         return;
       }
       grid.innerHTML = list.map(app => `
-        <div class="app-card">
+        <div class="app-card" onclick="openDownloadModal(${app.id})">
           <div>
             <div class="app-header">
               <img src="${app.icon}" alt="${app.name}" class="app-icon">
@@ -489,7 +591,7 @@
             </div>
             <p class="app-desc">${app.description}</p>
           </div>
-          <button class="download-btn" onclick="openDownloadModal(${app.id})">تحميل مباشر</button>
+          <button class="download-btn" onclick="event.stopPropagation(); openDownloadModal(${app.id})">تحميل مباشر</button>
         </div>
       `).join("");
     }
@@ -509,6 +611,32 @@
         return matchCat && matchText;
       });
       renderApps(filtered);
+    }
+
+    function renderScreenshots(screens, appName) {
+      const section = document.getElementById("screenshotsSection");
+      const grid = document.getElementById("screenshotsGrid");
+
+      if (!Array.isArray(screens) || screens.length === 0) {
+        section.style.display = "none";
+        grid.innerHTML = "";
+        return;
+      }
+
+      section.style.display = "block";
+      grid.innerHTML = screens.slice(0, 4).map((src, index) => `
+        <img src="${src}" alt="${appName} صورة ${index + 1}" class="screenshot-thumb" onclick="openLightbox('${src}')">
+      `).join("");
+    }
+
+    function openLightbox(src) {
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("lightboxOverlay").classList.add("active");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightboxOverlay").classList.remove("active");
+      document.getElementById("lightboxImg").src = "";
     }
 
     function loadModalAd() {
@@ -558,6 +686,9 @@
 
       clearInterval(timerInterval);
       document.getElementById("modalAppName").textContent = app.name;
+      document.getElementById("modalAppDesc").textContent = app.description;
+      renderScreenshots(app.screenshots, app.name);
+
       document.getElementById("timerBox").style.display = "block";
       const finalBtn = document.getElementById("finalDownloadBtn");
       finalBtn.style.display = "none";
