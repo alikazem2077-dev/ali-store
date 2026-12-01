@@ -190,13 +190,20 @@
       flex-shrink: 0;
     }
     .app-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
-    .app-meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-muted); }
+    .app-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 0.8rem; color: var(--text-muted); }
     .badge {
       background: rgba(59, 130, 246, 0.15);
       color: var(--primary);
       padding: 2px 8px;
       border-radius: 6px;
       font-weight: 600;
+    }
+    .downloads-pill {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
     }
     .app-desc {
       color: var(--text-muted);
@@ -496,7 +503,7 @@
 
   <script>
     // ========================================================
-    // قائمة التطبيقات: كل تطبيق مرتبط بأربع صور توضيحية
+    // قائمة التطبيقات: يمكنك تعديل baseDownloads لأي تطبيق
     // ========================================================
     const appsData = [
       {
@@ -505,6 +512,7 @@
         category: "تطبيقات",
         version: "1.0",
         size: "29.38 MB",
+        baseDownloads: 1420,
         icon: "img_1793667103213.jpg",
         description: "تطبيق رياضي لمتابعة قنوات البث المباشر وجدول المباريات بسهولة وسرعة.",
         screenshots: [
@@ -521,6 +529,7 @@
         category: "ألعاب",
         version: "V1.0",
         size: "122 MB",
+        baseDownloads: 980,
         icon: "1795953819936.jpg",
         description: "منصة ألعاب سحابية لتشغيل الألعاب على الهاتف بسلاسة ودون الحاجة لإمكانات عالية.",
         screenshots: [
@@ -537,6 +546,7 @@
         category: "ألعاب",
         version: "8.3.5",
         size: "130.48 MB",
+        baseDownloads: 760,
         icon: "256.png",
         description: "منصة ألعاب سحابية لتشغيل الألعاب على الهاتف بسلاسة ودون الحاجة لإمكانات عالية.",
         screenshots: [
@@ -553,6 +563,7 @@
         category: "ألعاب",
         version: "1.2.20",
         size: "160 MB",
+        baseDownloads: 640,
         icon: "99.png",
         description: "منصة ألعاب سحابية لتشغيل الألعاب على الهاتف بسلاسة وسرعة.",
         screenshots: [
@@ -569,31 +580,74 @@
     let timerInterval;
     let modalAdLoaded = false;
 
+    function getLocalCount(app) {
+      const saved = localStorage.getItem(`ali_store_dl_${app.id}`);
+      const parsed = saved ? parseInt(saved, 10) : app.baseDownloads;
+      return Number.isNaN(parsed) ? app.baseDownloads : parsed;
+    }
+
+    function setLocalCount(app, value) {
+      localStorage.setItem(`ali_store_dl_${app.id}`, String(value));
+    }
+
+    function formatDownloads(num) {
+      return Number(num || 0).toLocaleString("en-US");
+    }
+
+    async function syncSharedCounter(app, increment = false) {
+      const key = `ali_store_app_${app.id}`;
+      const localVal = getLocalCount(app);
+      const endpoint = increment
+        ? `https://api.counterapi.dev/v1/alikazem2077-dev/${key}/up`
+        : `https://api.counterapi.dev/v1/alikazem2077-dev/${key}`;
+
+      try {
+        const res = await fetch(endpoint, { cache: "no-store" });
+        if (!res.ok) throw new Error("Counter unavailable");
+        const data = await res.json();
+        if (typeof data.count === "number") {
+          // نضمن ألا يقل العداد عن القيمة الأساسية المحددة للتطبيق
+          const effectiveCount = data.count < app.baseDownloads ? (app.baseDownloads + (increment ? 1 : 0)) : data.count;
+          setLocalCount(app, effectiveCount);
+          filterApps();
+        }
+      } catch (_) {
+        if (increment) {
+          setLocalCount(app, localVal + 1);
+          filterApps();
+        }
+      }
+    }
+
     function renderApps(list) {
       const grid = document.getElementById("appsGrid");
       if (list.length === 0) {
         grid.innerHTML = `<p style="color: var(--text-muted); grid-column: 1/-1; text-align: center;">لا توجد تطبيقات مطابقة لبحثك.</p>`;
         return;
       }
-      grid.innerHTML = list.map(app => `
-        <div class="app-card" onclick="openDownloadModal(${app.id})">
-          <div>
-            <div class="app-header">
-              <img src="${app.icon}" alt="${app.name}" class="app-icon">
-              <div>
-                <div class="app-title">${app.name}</div>
-                <div class="app-meta">
-                  <span class="badge">${app.category}</span>
-                  <span>${app.version}</span>
-                  <span>• ${app.size}</span>
+      grid.innerHTML = list.map(app => {
+        const countText = formatDownloads(getLocalCount(app));
+        return `
+          <div class="app-card" onclick="openDownloadModal(${app.id})">
+            <div>
+              <div class="app-header">
+                <img src="${app.icon}" alt="${app.name}" class="app-icon">
+                <div>
+                  <div class="app-title">${app.name}</div>
+                  <div class="app-meta">
+                    <span class="badge">${app.category}</span>
+                    <span>${app.version}</span>
+                    <span>• ${app.size}</span>
+                    <span class="downloads-pill" id="dl-count-${app.id}">⬇️ ${countText} تحميل</span>
+                  </div>
                 </div>
               </div>
+              <p class="app-desc">${app.description}</p>
             </div>
-            <p class="app-desc">${app.description}</p>
+            <button class="download-btn" onclick="event.stopPropagation(); openDownloadModal(${app.id})">تحميل مباشر</button>
           </div>
-          <button class="download-btn" onclick="event.stopPropagation(); openDownloadModal(${app.id})">تحميل مباشر</button>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function setCategory(cat, btn) {
@@ -693,6 +747,9 @@
       const finalBtn = document.getElementById("finalDownloadBtn");
       finalBtn.style.display = "none";
       finalBtn.href = app.downloadUrl;
+      finalBtn.onclick = () => {
+        syncSharedCounter(app, true);
+      };
 
       let seconds = 5;
       document.getElementById("countdown").textContent = seconds;
@@ -716,6 +773,7 @@
     }
 
     renderApps(appsData);
+    appsData.forEach(app => syncSharedCounter(app, false));
   </script>
 </body>
 </html>
