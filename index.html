@@ -477,7 +477,7 @@
         <p style="font-size: 0.85rem; color: var(--text-muted);">يرجى الانتظار بضع ثوانٍ لتجهيز رابط التحميل...</p>
       </div>
 
-      <a href="#" id="finalDownloadBtn" class="final-link" target="_blank">⬇️ اضغط هنا لبدء التحميل الآن</a>
+      <a href="#" id="finalDownloadBtn" class="final-link" target="_blank" rel="noopener noreferrer">⬇️ اضغط هنا لبدء التحميل الآن</a>
     </div>
   </div>
 
@@ -503,8 +503,7 @@
 
   <script>
     // ========================================================
-    // قائمة التطبيقات: رقم البداية لكل تطبيق يطابق Releases
-    // ويزداد العدد (+1) كلما حمّل شخص التطبيق
+    // قائمة التطبيقات: رقم البداية لكل تطبيق + زيادة فورية ومستمرة
     // ========================================================
     const appsData = [
       {
@@ -582,13 +581,13 @@
     let modalAdLoaded = false;
 
     function getExtraDownloads(app) {
-      const saved = localStorage.getItem(`ali_store_extra_v3_${app.id}`);
+      const saved = localStorage.getItem(`ali_store_extra_v4_${app.id}`);
       const parsed = saved ? parseInt(saved, 10) : 0;
       return Number.isNaN(parsed) ? 0 : parsed;
     }
 
     function setExtraDownloads(app, extraCount) {
-      localStorage.setItem(`ali_store_extra_v3_${app.id}`, String(Math.max(0, extraCount)));
+      localStorage.setItem(`ali_store_extra_v4_${app.id}`, String(Math.max(0, extraCount)));
     }
 
     function getDisplayDownloads(app) {
@@ -600,25 +599,29 @@
     }
 
     async function syncSharedCounter(app, increment = false) {
-      const key = `ali_store_app_v3_${app.id}`;
-      const currentExtra = getExtraDownloads(app);
+      const key = `ali_store_app_v4_${app.id}`;
+      let extra = getExtraDownloads(app);
+
+      if (increment) {
+        extra += 1;
+        setExtraDownloads(app, extra);
+        filterApps();
+      }
+
       const endpoint = increment
         ? `https://api.counterapi.dev/v1/alikazem2077-dev/${key}/up`
         : `https://api.counterapi.dev/v1/alikazem2077-dev/${key}`;
 
       try {
-        const res = await fetch(endpoint, { cache: "no-store" });
-        if (!res.ok) throw new Error("Counter unavailable");
+        const res = await fetch(endpoint, { cache: "no-store", keepalive: true });
+        if (!res.ok) return;
         const data = await res.json();
-        if (typeof data.count === "number") {
+        if (typeof data.count === "number" && data.count >= extra) {
           setExtraDownloads(app, data.count);
           filterApps();
         }
       } catch (_) {
-        if (increment) {
-          setExtraDownloads(app, currentExtra + 1);
-          filterApps();
-        }
+        // نحتفظ بالزيادة المحلية في حال عدم توفر خدمة العداد الخارجية
       }
     }
 
