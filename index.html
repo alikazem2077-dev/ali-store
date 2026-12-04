@@ -502,10 +502,6 @@
   </footer>
 
   <script>
-    // ========================================================
-    // قائمة التطبيقات: أرقام بداية عالية لكل تطبيق
-    // ويرتفع العدد (+1) مع كل عملية تحميل
-    // ========================================================
     const appsData = [
       {
         id: 6,
@@ -523,6 +519,23 @@
           "ali4.png"
         ],
         downloadUrl: "https://github.com/alikazem2077-dev/ali-store/releases/download/V1.0/Ali.Kazem.Live.apk"
+      },
+      {
+        id: 7,
+        name: "المليونير الرياضية - علي كاظم",
+        category: "ألعاب",
+        version: "1.0",
+        size: "59.05 MB",
+        baseDownloads: 5120,
+        icon: "77.png",
+        description: "لعبة أسئلة ومعلومات رياضية تفاعلية مستوحاة من من سيربح المليون لاختبار معلوماتك الكروية والرياضية.",
+        screenshots: [
+          "Millionaire1.png",
+          "Millionaire2.png",
+          "Millionaire3.png",
+          "Millionaire4.png"
+        ],
+        downloadUrl: "https://github.com/alikazem2077-dev/ali-store/releases/download/V1.0/Millionaire.Sports.apk"
       },
       {
         id: 1,
@@ -621,9 +634,7 @@
           setExtraDownloads(app, data.count);
           filterApps();
         }
-      } catch (_) {
-        // نحتفظ بالزيادة المحلية في حال عدم توفر خدمة العداد الخارجية
-      }
+      } catch (_) {}
     }
 
     function renderApps(list) {
