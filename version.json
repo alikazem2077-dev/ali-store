@@ -1,0 +1,8 @@
+{
+  "latestVersion": 1,
+  "versionName": "1.0.0",
+  "title": "يوجد تحديث جديد للتطبيق",
+  "message": "تتوفر نسخة أحدث على متجر علي كاظم. اضغط على تحديث لتحميلها.",
+  "updateUrl": "https://alikazem2077-dev.github.io/ali-store/",
+  "forceUpdate": false
+}
