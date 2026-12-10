@@ -672,28 +672,82 @@
       border-right: 3px solid var(--primary);
     }
 
-    /* معاينة الصورة المكبرة */
+    /* معاينة الصورة المكبرة القابلة للسحب والتبديل */
     .lightbox-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.92);
+      background: rgba(0, 0, 0, 0.94);
       display: none;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       z-index: 1200;
       padding: 16px;
+      gap: 14px;
+      user-select: none;
     }
 
     .lightbox-overlay.active {
       display: flex;
     }
 
+    .lightbox-stage {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      touch-action: pan-y;
+    }
+
     .lightbox-img {
       max-width: 100%;
-      max-height: 85vh;
-      border-radius: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      max-height: 76vh;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
       object-fit: contain;
+      background: #080c16;
+    }
+
+    .lightbox-nav-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(16, 23, 38, 0.88);
+      color: #fff;
+      font-size: 1.45rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: 0.2s;
+    }
+
+    .lightbox-nav-btn:hover {
+      border-color: var(--primary);
+      color: #38bdf8;
+    }
+
+    .lightbox-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lightbox-counter {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: rgba(16, 23, 38, 0.9);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      direction: ltr;
     }
 
     .close-lightbox {
@@ -703,10 +757,10 @@
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      width: 36px;
-      height: 36px;
-      font-size: 1.3rem;
+      border-radius: 10px;
+      width: 38px;
+      height: 38px;
+      font-size: 1.35rem;
       cursor: pointer;
     }
 
@@ -896,10 +950,20 @@
     </div>
   </div>
 
-  <!-- معاينة الصورة المكبرة -->
+  <!-- معاينة الصورة المكبرة القابلة للسحب والتبديل -->
   <div class="lightbox-overlay" id="lightboxOverlay" onclick="closeLightbox(true)">
-    <button class="close-lightbox" onclick="closeLightbox(true)">&times;</button>
-    <img src="" alt="معاينة الصورة" class="lightbox-img" id="lightboxImg" onclick="event.stopPropagation()">
+    <button type="button" class="close-lightbox" onclick="closeLightbox(true)">&times;</button>
+
+    <div class="lightbox-stage" id="lightboxStage" onclick="event.stopPropagation()">
+      <button type="button" class="lightbox-nav-btn" onclick="stepLightbox(-1)" aria-label="الصورة السابقة">&#8250;</button>
+      <img src="" alt="معاينة الصورة" class="lightbox-img" id="lightboxImg">
+      <button type="button" class="lightbox-nav-btn" onclick="stepLightbox(1)" aria-label="الصورة التالية">&#8249;</button>
+    </div>
+
+    <div class="lightbox-bottom" onclick="event.stopPropagation()">
+      <span class="lightbox-counter" id="lightboxCounter">1 / 4</span>
+      <div class="slider-dots" id="lightboxDots"></div>
+    </div>
   </div>
 
   <footer>
@@ -1009,8 +1073,12 @@
 
     let currentCategory = "الكل";
     let activeAppId = null;
+    let activeScreenshots = [];
     let currentSlideIndex = 0;
+    let lightboxIndex = 0;
     let totalSlides = 0;
+    let touchStartX = 0;
+    let touchEndX = 0;
     let timerInterval;
     let detailAdLoaded = false;
 
@@ -1187,6 +1255,7 @@
       const dots = document.getElementById("sliderDots");
 
       if (!Array.isArray(screens) || screens.length === 0) {
+        activeScreenshots = [];
         section.style.display = "none";
         track.innerHTML = "";
         dots.innerHTML = "";
@@ -1196,13 +1265,14 @@
       }
 
       const items = screens.slice(0, 4);
+      activeScreenshots = items;
       totalSlides = items.length;
       currentSlideIndex = 0;
 
       section.style.display = "block";
       track.innerHTML = items.map((src, index) => `
         <div class="screenshot-slide">
-          <img src="${src}" alt="${appName} صورة ${index + 1}" class="screenshot-thumb" onclick="openLightbox('${src}', true)">
+          <img src="${src}" alt="${appName} صورة ${index + 1}" class="screenshot-thumb" onclick="openLightbox(${index}, true)">
           <span class="slide-badge">${index + 1} / ${items.length}</span>
         </div>
       `).join("");
@@ -1215,8 +1285,27 @@
       updateSlideIndicators(0);
     }
 
-    function openLightbox(src, pushHistory = false) {
-      document.getElementById("lightboxImg").src = src;
+    function renderLightboxImage(index) {
+      if (!activeScreenshots.length) return;
+      lightboxIndex = (index + activeScreenshots.length) % activeScreenshots.length;
+      document.getElementById("lightboxImg").src = activeScreenshots[lightboxIndex];
+      document.getElementById("lightboxCounter").textContent = `${lightboxIndex + 1} / ${activeScreenshots.length}`;
+
+      const dotsEl = document.getElementById("lightboxDots");
+      dotsEl.innerHTML = activeScreenshots.map((_, i) => `
+        <button type="button" class="slider-dot ${i === lightboxIndex ? "active" : ""}" onclick="renderLightboxImage(${i})" aria-label="معاينة ${i + 1}"></button>
+      `).join("");
+    }
+
+    function stepLightbox(delta) {
+      if (!activeScreenshots.length) return;
+      renderLightboxImage(lightboxIndex + delta);
+      goToSlide(lightboxIndex);
+    }
+
+    function openLightbox(index, pushHistory = false) {
+      if (!activeScreenshots.length) return;
+      renderLightboxImage(index);
       document.getElementById("lightboxOverlay").classList.add("active");
       if (pushHistory && window.history && history.pushState) {
         history.pushState({ view: "lightbox", appId: activeAppId }, "");
@@ -1231,6 +1320,28 @@
       if (syncHistory && window.history && history.state && history.state.view === "lightbox") {
         history.back();
       }
+    }
+
+    const lightboxStage = document.getElementById("lightboxStage");
+    if (lightboxStage) {
+      lightboxStage.addEventListener("touchstart", (e) => {
+        if (!e.changedTouches || !e.changedTouches.length) return;
+        touchStartX = e.changedTouches[0].clientX;
+      }, { passive: true });
+
+      lightboxStage.addEventListener("touchend", (e) => {
+        if (!e.changedTouches || !e.changedTouches.length) return;
+        touchEndX = e.changedTouches[0].clientX;
+        const deltaX = touchEndX - touchStartX;
+        if (Math.abs(deltaX) > 40) {
+          // في RTL: السحب لليسار ينتقل للصورة التالية، ولليمين للصورة السابقة
+          if (deltaX < 0) {
+            stepLightbox(1);
+          } else {
+            stepLightbox(-1);
+          }
+        }
+      }, { passive: true });
     }
 
     function loadDetailAd() {
