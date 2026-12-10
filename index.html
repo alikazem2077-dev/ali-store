@@ -69,6 +69,7 @@
       align-items: center;
       gap: 10px;
       text-decoration: none;
+      cursor: pointer;
     }
 
     .logo-img {
@@ -181,7 +182,7 @@
       width: 100%;
       max-width: 316px;
       min-height: 262px;
-      margin: 12px auto;
+      margin: 14px auto;
       overflow: hidden;
     }
 
@@ -369,72 +370,132 @@
       background: var(--primary-dark);
     }
 
-    /* نافذة التحميل وصور التطبيق */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(3, 7, 18, 0.82);
-      backdrop-filter: blur(5px);
+    /* صفحة التطبيق المستقلة */
+    .app-page {
       display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 999;
-      padding: 16px;
+      max-width: 1040px;
+      margin: 18px auto 46px;
+      padding: 0 24px;
     }
 
-    .modal-overlay.active {
+    .app-page.active {
+      display: block;
+    }
+
+    .back-bar {
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
     }
 
-    .modal {
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .back-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-hover);
+      color: #38bdf8;
+    }
+
+    .detail-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      max-width: 480px;
-      width: 100%;
-      padding: 20px;
-      text-align: center;
-      position: relative;
-      max-height: 92vh;
-      overflow-y: auto;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      padding: 22px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
     }
 
-    .close-modal {
-      position: absolute;
-      top: 12px;
-      left: 14px;
+    .detail-hero {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .detail-icon {
+      width: 74px;
+      height: 74px;
+      border-radius: 18px;
+      object-fit: cover;
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+
+    .detail-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .detail-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .spec-chip {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      color: var(--text);
-      width: 30px;
-      height: 30px;
+      padding: 4px 10px;
       border-radius: 8px;
-      font-size: 1.2rem;
-      line-height: 1;
-      cursor: pointer;
+      font-weight: 700;
+      color: var(--text);
     }
 
-    /* معرض 4 صور للتطبيق */
+    .spec-chip.accent {
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+
+    .detail-desc {
+      margin-top: 14px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.65;
+    }
+
+    /* معرض 4 صور داخل صفحة التطبيق */
     .screenshots-section {
-      margin: 12px 0 8px;
+      margin: 18px 0 12px;
       text-align: right;
     }
 
     .screenshots-title {
-      font-size: 0.82rem;
-      font-weight: 700;
+      font-size: 0.9rem;
+      font-weight: 800;
       color: var(--text);
-      margin-bottom: 7px;
+      margin-bottom: 10px;
     }
 
     .screenshots-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      gap: 10px;
     }
 
-    @media (max-width: 460px) {
+    @media (max-width: 720px) {
       .screenshots-grid {
         grid-template-columns: repeat(2, 1fr);
       }
@@ -442,9 +503,9 @@
 
     .screenshot-thumb {
       width: 100%;
-      height: 120px;
+      height: 145px;
       object-fit: cover;
-      border-radius: 9px;
+      border-radius: 11px;
       border: 1px solid var(--border);
       background: #080c16;
       cursor: zoom-in;
@@ -453,7 +514,60 @@
 
     .screenshot-thumb:hover {
       border-color: var(--primary);
-      transform: scale(1.03);
+      transform: scale(1.02);
+    }
+
+    .download-box {
+      text-align: center;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .countdown-circle {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 3px solid var(--primary);
+      background: rgba(14, 165, 233, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin: 10px auto 8px;
+      color: #38bdf8;
+    }
+
+    .final-link {
+      display: none;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      padding: 11px 26px;
+      border-radius: 11px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      margin-top: 8px;
+      transition: 0.2s;
+    }
+
+    .final-link:hover {
+      filter: brightness(1.07);
+    }
+
+    /* قسم التطبيقات الأخرى أسفل صفحة التطبيق */
+    .more-apps-section {
+      margin-top: 28px;
+    }
+
+    .more-apps-heading {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 12px;
+      padding-right: 10px;
+      border-right: 3px solid var(--primary);
     }
 
     /* معاينة الصورة المكبرة */
@@ -492,38 +606,6 @@
       height: 36px;
       font-size: 1.3rem;
       cursor: pointer;
-    }
-
-    .countdown-circle {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      border: 3px solid var(--primary);
-      background: rgba(14, 165, 233, 0.08);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.35rem;
-      font-weight: 800;
-      margin: 12px auto 8px;
-      color: #38bdf8;
-    }
-
-    .final-link {
-      display: none;
-      background: var(--accent);
-      color: #fff;
-      text-decoration: none;
-      padding: 10px 22px;
-      border-radius: 10px;
-      font-weight: 800;
-      font-size: 0.9rem;
-      margin-top: 10px;
-      transition: 0.2s;
-    }
-
-    .final-link:hover {
-      filter: brightness(1.07);
     }
 
     /* الفوتر */
@@ -586,14 +668,14 @@
 
   <header>
     <div class="nav-container">
-      <div class="logo">
+      <div class="logo" onclick="goHome(true)">
         <img src="ali.png" alt="متجر علي كاظم" class="logo-img">
         <div class="logo-text">
           <span class="logo-title">متجر علي كاظم</span>
           <span class="logo-sub">تحميل التطبيقات والألعاب بروابط مباشرة</span>
         </div>
       </div>
-      <div class="header-controls">
+      <div class="header-controls" id="storeHeaderControls">
         <div class="search-box">
           <input type="text" id="searchInput" placeholder="ابحث بالاسم أو الوصف..." oninput="filterApps()">
         </div>
@@ -602,7 +684,7 @@
   </header>
 
   <!-- إعلان بانر Adsterra العلوي بمقاس 320x50 -->
-  <div class="ad-container">
+  <div class="ad-container" id="topAdWrapper">
     <div class="ad-banner ad-banner-320x50" id="top-ad">
       <script>
         atOptions = {
@@ -617,24 +699,79 @@
     </div>
   </div>
 
-  <!-- شريط التصنيفات وعدد العناصر -->
-  <div class="toolbar">
-    <div class="categories">
-      <button class="cat-btn active" onclick="setCategory('الكل', this)">الكل</button>
-      <button class="cat-btn" onclick="setCategory('تطبيقات', this)">تطبيقات</button>
-      <button class="cat-btn" onclick="setCategory('ألعاب', this)">ألعاب</button>
-      <button class="cat-btn" onclick="setCategory('أدوات', this)">أدوات</button>
+  <!-- الواجهة الرئيسية للمتجر -->
+  <div id="storeHomeView">
+    <!-- شريط التصنيفات وعدد العناصر -->
+    <div class="toolbar">
+      <div class="categories">
+        <button class="cat-btn active" onclick="setCategory('الكل', this)">الكل</button>
+        <button class="cat-btn" onclick="setCategory('تطبيقات', this)">تطبيقات</button>
+        <button class="cat-btn" onclick="setCategory('ألعاب', this)">ألعاب</button>
+        <button class="cat-btn" onclick="setCategory('أدوات', this)">أدوات</button>
+      </div>
+      <div class="results-info" id="resultsCount">عدد العناصر: 5</div>
     </div>
-    <div class="results-info" id="resultsCount">عدد العناصر: 5</div>
+
+    <!-- قائمة التطبيقات -->
+    <main class="container">
+      <div class="apps-grid" id="appsGrid"></div>
+    </main>
   </div>
 
-  <!-- قائمة التطبيقات -->
-  <main class="container">
-    <div class="apps-grid" id="appsGrid"></div>
-  </main>
+  <!-- صفحة التطبيق المستقلة -->
+  <section class="app-page" id="appDetailView">
+    <div class="back-bar">
+      <button class="back-btn" onclick="stepBack()">
+        <span>&#8594;</span>
+        <span>رجوع</span>
+      </button>
+      <button class="cat-btn" onclick="goHome(true)">الرئيسية</button>
+    </div>
+
+    <div class="detail-card">
+      <div class="detail-hero">
+        <img src="" alt="" class="detail-icon" id="detailAppIcon">
+        <div>
+          <h1 class="detail-title" id="detailAppName">اسم التطبيق</h1>
+          <div class="detail-specs">
+            <span class="spec-chip" id="detailAppCategory">التصنيف</span>
+            <span class="spec-chip" id="detailAppVersion">الإصدار</span>
+            <span class="spec-chip" id="detailAppSize">الحجم</span>
+            <span class="spec-chip accent" id="detailAppDownloads">⬇️ 0 تحميل</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="detail-desc" id="detailAppDesc"></p>
+
+      <!-- معرض 4 صور توضيحية للتطبيق -->
+      <div class="screenshots-section" id="screenshotsSection" style="display: none;">
+        <div class="screenshots-title">📸 صور من داخل التطبيق:</div>
+        <div class="screenshots-grid" id="screenshotsGrid"></div>
+      </div>
+
+      <!-- إعلان صفحة التطبيق Adsterra بمقاس 300x250 -->
+      <div class="ad-banner ad-banner-300x250" id="detail-ad-slot"></div>
+
+      <div class="download-box">
+        <div id="timerBox">
+          <div class="countdown-circle" id="countdown">5</div>
+          <p style="font-size: 0.82rem; color: var(--text-muted);">يرجى الانتظار بضع ثوانٍ لتجهيز رابط التحميل...</p>
+        </div>
+
+        <a href="#" id="finalDownloadBtn" class="final-link" target="_blank" rel="noopener noreferrer">⬇️ اضغط هنا لبدء التحميل الآن</a>
+      </div>
+    </div>
+
+    <!-- بقية التطبيقات فقط في أسفل الصفحة -->
+    <div class="more-apps-section">
+      <h2 class="more-apps-heading">تطبيقات أخرى</h2>
+      <div class="apps-grid" id="otherAppsGrid"></div>
+    </div>
+  </section>
 
   <!-- إعلان بانر Adsterra السفلي بمقاس 468x60 -->
-  <div class="ad-container">
+  <div class="ad-container" id="bottomAdWrapper">
     <div class="ad-banner ad-banner-468x60" id="bottom-ad">
       <script>
         atOptions = {
@@ -649,34 +786,9 @@
     </div>
   </div>
 
-  <!-- نافذة تفاصيل التطبيق وصوره مع العد التنازلي والإعلان -->
-  <div class="modal-overlay" id="downloadModal">
-    <div class="modal">
-      <button class="close-modal" onclick="closeModal()">&times;</button>
-      <h3 id="modalAppName" style="margin-bottom: 4px; font-size: 1.05rem;">اسم التطبيق</h3>
-      <p id="modalAppDesc" style="color: var(--text-muted); font-size: 0.82rem; margin-bottom: 8px;"></p>
-
-      <!-- معرض 4 صور توضيحية للتطبيق -->
-      <div class="screenshots-section" id="screenshotsSection" style="display: none;">
-        <div class="screenshots-title">📸 صور من داخل التطبيق:</div>
-        <div class="screenshots-grid" id="screenshotsGrid"></div>
-      </div>
-
-      <!-- إعلان نافذة التحميل Adsterra بمقاس 300x250 -->
-      <div class="ad-banner ad-banner-300x250" id="modal-ad-slot"></div>
-
-      <div id="timerBox">
-        <div class="countdown-circle" id="countdown">5</div>
-        <p style="font-size: 0.8rem; color: var(--text-muted);">يرجى الانتظار بضع ثوانٍ لتجهيز رابط التحميل...</p>
-      </div>
-
-      <a href="#" id="finalDownloadBtn" class="final-link" target="_blank" rel="noopener noreferrer">⬇️ اضغط هنا لبدء التحميل الآن</a>
-    </div>
-  </div>
-
-  <!-- نافذة تكبير الصورة التوضيحية -->
-  <div class="lightbox-overlay" id="lightboxOverlay" onclick="closeLightbox()">
-    <button class="close-lightbox" onclick="closeLightbox()">&times;</button>
+  <!-- معاينة الصورة المكبرة -->
+  <div class="lightbox-overlay" id="lightboxOverlay" onclick="closeLightbox(true)">
+    <button class="close-lightbox" onclick="closeLightbox(true)">&times;</button>
     <img src="" alt="معاينة الصورة" class="lightbox-img" id="lightboxImg" onclick="event.stopPropagation()">
   </div>
 
@@ -786,8 +898,9 @@
     ];
 
     let currentCategory = "الكل";
+    let activeAppId = null;
     let timerInterval;
-    let modalAdLoaded = false;
+    let detailAdLoaded = false;
 
     function getExtraDownloads(app) {
       const saved = localStorage.getItem(`ali_store_extra_v5_${app.id}`);
@@ -807,6 +920,13 @@
       return Number(num || 0).toLocaleString("en-US");
     }
 
+    function refreshOpenDetailStats() {
+      if (activeAppId === null) return;
+      const app = appsData.find(a => a.id === activeAppId);
+      if (!app) return;
+      document.getElementById("detailAppDownloads").textContent = `⬇️ ${formatDownloads(getDisplayDownloads(app))} تحميل`;
+    }
+
     async function syncSharedCounter(app, increment = false) {
       const key = `ali_store_app_v5_${app.id}`;
       let extra = getExtraDownloads(app);
@@ -815,6 +935,7 @@
         extra += 1;
         setExtraDownloads(app, extra);
         filterApps();
+        refreshOpenDetailStats();
       }
 
       const endpoint = increment
@@ -828,8 +949,35 @@
         if (typeof data.count === "number" && data.count >= extra) {
           setExtraDownloads(app, data.count);
           filterApps();
+          refreshOpenDetailStats();
         }
       } catch (_) {}
+    }
+
+    function buildAppCardHTML(app) {
+      const countText = formatDownloads(getDisplayDownloads(app));
+      return `
+        <div class="app-card" onclick="openAppPage(${app.id}, true)">
+          <div>
+            <div class="app-header">
+              <img src="${app.icon}" alt="${app.name}" class="app-icon">
+              <div class="app-info">
+                <div class="app-title" title="${app.name}">${app.name}</div>
+                <div class="app-meta">
+                  <span class="badge">${app.category}</span>
+                  <span>${app.version}</span>
+                  <span>• ${app.size}</span>
+                </div>
+              </div>
+            </div>
+            <p class="app-desc">${app.description}</p>
+          </div>
+          <div class="card-footer">
+            <span class="downloads-pill" id="dl-count-${app.id}">⬇️ ${countText}</span>
+            <button class="download-btn" onclick="event.stopPropagation(); openAppPage(${app.id}, true)">عرض وتحميل</button>
+          </div>
+        </div>
+      `;
     }
 
     function renderApps(list) {
@@ -844,31 +992,13 @@
         return;
       }
 
-      grid.innerHTML = list.map(app => {
-        const countText = formatDownloads(getDisplayDownloads(app));
-        return `
-          <div class="app-card" onclick="openDownloadModal(${app.id})">
-            <div>
-              <div class="app-header">
-                <img src="${app.icon}" alt="${app.name}" class="app-icon">
-                <div class="app-info">
-                  <div class="app-title" title="${app.name}">${app.name}</div>
-                  <div class="app-meta">
-                    <span class="badge">${app.category}</span>
-                    <span>${app.version}</span>
-                    <span>• ${app.size}</span>
-                  </div>
-                </div>
-              </div>
-              <p class="app-desc">${app.description}</p>
-            </div>
-            <div class="card-footer">
-              <span class="downloads-pill" id="dl-count-${app.id}">⬇️ ${countText}</span>
-              <button class="download-btn" onclick="event.stopPropagation(); openDownloadModal(${app.id})">تحميل مباشر</button>
-            </div>
-          </div>
-        `;
-      }).join("");
+      grid.innerHTML = list.map(buildAppCardHTML).join("");
+    }
+
+    function renderOtherApps(currentId) {
+      const grid = document.getElementById("otherAppsGrid");
+      const others = appsData.filter(a => a.id !== currentId);
+      grid.innerHTML = others.map(buildAppCardHTML).join("");
     }
 
     function setCategory(cat, btn) {
@@ -900,23 +1030,31 @@
 
       section.style.display = "block";
       grid.innerHTML = screens.slice(0, 4).map((src, index) => `
-        <img src="${src}" alt="${appName} صورة ${index + 1}" class="screenshot-thumb" onclick="openLightbox('${src}')">
+        <img src="${src}" alt="${appName} صورة ${index + 1}" class="screenshot-thumb" onclick="openLightbox('${src}', true)">
       `).join("");
     }
 
-    function openLightbox(src) {
+    function openLightbox(src, pushHistory = false) {
       document.getElementById("lightboxImg").src = src;
       document.getElementById("lightboxOverlay").classList.add("active");
+      if (pushHistory && window.history && history.pushState) {
+        history.pushState({ view: "lightbox", appId: activeAppId }, "");
+      }
     }
 
-    function closeLightbox() {
-      document.getElementById("lightboxOverlay").classList.remove("active");
+    function closeLightbox(syncHistory = false) {
+      const overlay = document.getElementById("lightboxOverlay");
+      if (!overlay.classList.contains("active")) return;
+      overlay.classList.remove("active");
       document.getElementById("lightboxImg").src = "";
+      if (syncHistory && window.history && history.state && history.state.view === "lightbox") {
+        history.back();
+      }
     }
 
-    function loadModalAd() {
-      if (modalAdLoaded) return;
-      const slot = document.getElementById("modal-ad-slot");
+    function loadDetailAd() {
+      if (detailAdLoaded) return;
+      const slot = document.getElementById("detail-ad-slot");
       if (!slot) return;
 
       const iframe = document.createElement("iframe");
@@ -952,17 +1090,32 @@
 
       slot.innerHTML = "";
       slot.appendChild(iframe);
-      modalAdLoaded = true;
+      detailAdLoaded = true;
     }
 
-    function openDownloadModal(id) {
+    function showAppPageUI(id) {
       const app = appsData.find(a => a.id === id);
       if (!app) return;
 
+      activeAppId = app.id;
       clearInterval(timerInterval);
-      document.getElementById("modalAppName").textContent = app.name;
-      document.getElementById("modalAppDesc").textContent = app.description;
+
+      document.getElementById("storeHomeView").style.display = "none";
+      document.getElementById("storeHeaderControls").style.display = "none";
+      document.getElementById("appDetailView").classList.add("active");
+
+      document.getElementById("detailAppIcon").src = app.icon;
+      document.getElementById("detailAppIcon").alt = app.name;
+      document.getElementById("detailAppName").textContent = app.name;
+      document.getElementById("detailAppCategory").textContent = `التصنيف: ${app.category}`;
+      document.getElementById("detailAppVersion").textContent = `الإصدار: ${app.version}`;
+      document.getElementById("detailAppSize").textContent = `الحجم: ${app.size}`;
+      document.getElementById("detailAppDownloads").textContent = `⬇️ ${formatDownloads(getDisplayDownloads(app))} تحميل`;
+      document.getElementById("detailAppDesc").textContent = app.description;
+
       renderScreenshots(app.screenshots, app.name);
+      renderOtherApps(app.id);
+      loadDetailAd();
 
       document.getElementById("timerBox").style.display = "block";
       const finalBtn = document.getElementById("finalDownloadBtn");
@@ -974,9 +1127,6 @@
 
       let seconds = 5;
       document.getElementById("countdown").textContent = seconds;
-      document.getElementById("downloadModal").classList.add("active");
-      loadModalAd();
-
       timerInterval = setInterval(() => {
         seconds--;
         document.getElementById("countdown").textContent = seconds;
@@ -986,11 +1136,68 @@
           finalBtn.style.display = "inline-block";
         }
       }, 1000);
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function closeModal() {
+    function showHomeUI() {
+      activeAppId = null;
       clearInterval(timerInterval);
-      document.getElementById("downloadModal").classList.remove("active");
+      document.getElementById("lightboxOverlay").classList.remove("active");
+      document.getElementById("appDetailView").classList.remove("active");
+      document.getElementById("storeHomeView").style.display = "block";
+      document.getElementById("storeHeaderControls").style.display = "flex";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openAppPage(id, pushHistory = true) {
+      showAppPageUI(id);
+      if (pushHistory && window.history && history.pushState) {
+        history.pushState({ view: "app", appId: id }, "");
+      }
+    }
+
+    function goHome(pushHistory = true) {
+      showHomeUI();
+      if (pushHistory && window.history && history.pushState) {
+        history.pushState({ view: "home" }, "");
+      }
+    }
+
+    function stepBack() {
+      if (document.getElementById("lightboxOverlay").classList.contains("active")) {
+        closeLightbox(false);
+        if (window.history && history.state && history.state.view === "lightbox") {
+          history.back();
+        }
+        return;
+      }
+
+      if (window.history && history.length > 1 && history.state && history.state.view === "app") {
+        history.back();
+      } else {
+        showHomeUI();
+      }
+    }
+
+    window.addEventListener("popstate", (event) => {
+      const lightboxOpen = document.getElementById("lightboxOverlay").classList.contains("active");
+      if (lightboxOpen) {
+        document.getElementById("lightboxOverlay").classList.remove("active");
+        document.getElementById("lightboxImg").src = "";
+        return;
+      }
+
+      const state = event.state;
+      if (state && state.view === "app" && typeof state.appId === "number") {
+        showAppPageUI(state.appId);
+      } else {
+        showHomeUI();
+      }
+    });
+
+    if (window.history && history.replaceState) {
+      history.replaceState({ view: "home" }, "");
     }
 
     renderApps(appsData);
