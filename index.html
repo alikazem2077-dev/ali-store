@@ -476,45 +476,147 @@
       line-height: 1.65;
     }
 
-    /* معرض 4 صور داخل صفحة التطبيق */
+    /* معرض الصور الأفقي القابل للسحب والتبديل على خط واحد */
     .screenshots-section {
       margin: 18px 0 12px;
       text-align: right;
     }
 
-    .screenshots-title {
-      font-size: 0.9rem;
-      font-weight: 800;
-      color: var(--text);
+    .screenshots-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       margin-bottom: 10px;
     }
 
-    .screenshots-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
+    .screenshots-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
     }
 
-    @media (max-width: 720px) {
-      .screenshots-grid {
-        grid-template-columns: repeat(2, 1fr);
+    .slider-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slide-counter {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 7px;
+      direction: ltr;
+    }
+
+    .slider-arrow {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+    }
+
+    .slider-arrow:hover {
+      border-color: var(--primary);
+      color: #38bdf8;
+    }
+
+    .screenshots-track {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+    }
+
+    .screenshots-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .screenshot-slide {
+      flex: 0 0 82%;
+      max-width: 420px;
+      scroll-snap-align: center;
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #080c16;
+      transition: 0.2s;
+    }
+
+    @media (min-width: 720px) {
+      .screenshot-slide {
+        flex: 0 0 46%;
+        max-width: 440px;
       }
+    }
+
+    .screenshot-slide:hover {
+      border-color: var(--primary);
     }
 
     .screenshot-thumb {
       width: 100%;
-      height: 145px;
+      height: 220px;
       object-fit: cover;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: #080c16;
+      display: block;
       cursor: zoom-in;
-      transition: 0.2s;
     }
 
-    .screenshot-thumb:hover {
-      border-color: var(--primary);
-      transform: scale(1.02);
+    .slide-badge {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background: rgba(8, 12, 22, 0.8);
+      color: #e2e8f0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      pointer-events: none;
+    }
+
+    .slider-dots {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .slider-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(148, 163, 184, 0.3);
+      cursor: pointer;
+      transition: 0.22s;
+      padding: 0;
+    }
+
+    .slider-dot.active {
+      width: 22px;
+      background: var(--primary);
     }
 
     .download-box {
@@ -744,10 +846,18 @@
 
       <p class="detail-desc" id="detailAppDesc"></p>
 
-      <!-- معرض 4 صور توضيحية للتطبيق -->
+      <!-- معرض صور أفقي على خط واحد قابل للسحب والتبديل -->
       <div class="screenshots-section" id="screenshotsSection" style="display: none;">
-        <div class="screenshots-title">📸 صور من داخل التطبيق:</div>
-        <div class="screenshots-grid" id="screenshotsGrid"></div>
+        <div class="screenshots-header">
+          <div class="screenshots-title">📸 صور من داخل التطبيق (اسحب للتبديل):</div>
+          <div class="slider-controls">
+            <button type="button" class="slider-arrow" onclick="stepSlide(-1)" aria-label="الصورة السابقة">&#8250;</button>
+            <span class="slide-counter" id="slideCounter">1 / 4</span>
+            <button type="button" class="slider-arrow" onclick="stepSlide(1)" aria-label="الصورة التالية">&#8249;</button>
+          </div>
+        </div>
+        <div class="screenshots-track" id="screenshotsTrack" onscroll="handleTrackScroll()"></div>
+        <div class="slider-dots" id="sliderDots"></div>
       </div>
 
       <!-- إعلان صفحة التطبيق Adsterra بمقاس 300x250 -->
@@ -899,6 +1009,8 @@
 
     let currentCategory = "الكل";
     let activeAppId = null;
+    let currentSlideIndex = 0;
+    let totalSlides = 0;
     let timerInterval;
     let detailAdLoaded = false;
 
@@ -1018,20 +1130,89 @@
       renderApps(filtered);
     }
 
+    function updateSlideIndicators(index) {
+      if (totalSlides <= 0) return;
+      currentSlideIndex = Math.max(0, Math.min(index, totalSlides - 1));
+      const counter = document.getElementById("slideCounter");
+      if (counter) {
+        counter.textContent = `${currentSlideIndex + 1} / ${totalSlides}`;
+      }
+      document.querySelectorAll("#sliderDots .slider-dot").forEach((dot, i) => {
+        dot.classList.toggle("active", i === currentSlideIndex);
+      });
+    }
+
+    function goToSlide(index) {
+      const track = document.getElementById("screenshotsTrack");
+      if (!track) return;
+      const slides = track.querySelectorAll(".screenshot-slide");
+      if (!slides[index]) return;
+      slides[index].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      updateSlideIndicators(index);
+    }
+
+    function stepSlide(delta) {
+      if (totalSlides <= 0) return;
+      const next = (currentSlideIndex + delta + totalSlides) % totalSlides;
+      goToSlide(next);
+    }
+
+    function handleTrackScroll() {
+      const track = document.getElementById("screenshotsTrack");
+      if (!track) return;
+      const slides = track.querySelectorAll(".screenshot-slide");
+      if (!slides.length) return;
+
+      const trackRect = track.getBoundingClientRect();
+      const trackCenter = trackRect.left + trackRect.width / 2;
+      let closestIndex = 0;
+      let minDist = Infinity;
+
+      slides.forEach((slide, idx) => {
+        const rect = slide.getBoundingClientRect();
+        const slideCenter = rect.left + rect.width / 2;
+        const dist = Math.abs(trackCenter - slideCenter);
+        if (dist < minDist) {
+          minDist = dist;
+          closestIndex = idx;
+        }
+      });
+
+      updateSlideIndicators(closestIndex);
+    }
+
     function renderScreenshots(screens, appName) {
       const section = document.getElementById("screenshotsSection");
-      const grid = document.getElementById("screenshotsGrid");
+      const track = document.getElementById("screenshotsTrack");
+      const dots = document.getElementById("sliderDots");
 
       if (!Array.isArray(screens) || screens.length === 0) {
         section.style.display = "none";
-        grid.innerHTML = "";
+        track.innerHTML = "";
+        dots.innerHTML = "";
+        totalSlides = 0;
+        currentSlideIndex = 0;
         return;
       }
 
+      const items = screens.slice(0, 4);
+      totalSlides = items.length;
+      currentSlideIndex = 0;
+
       section.style.display = "block";
-      grid.innerHTML = screens.slice(0, 4).map((src, index) => `
-        <img src="${src}" alt="${appName} صورة ${index + 1}" class="screenshot-thumb" onclick="openLightbox('${src}', true)">
+      track.innerHTML = items.map((src, index) => `
+        <div class="screenshot-slide">
+          <img src="${src}" alt="${appName} صورة ${index + 1}" class="screenshot-thumb" onclick="openLightbox('${src}', true)">
+          <span class="slide-badge">${index + 1} / ${items.length}</span>
+        </div>
       `).join("");
+
+      dots.innerHTML = items.map((_, index) => `
+        <button type="button" class="slider-dot ${index === 0 ? "active" : ""}" onclick="goToSlide(${index})" aria-label="صورة ${index + 1}"></button>
+      `).join("");
+
+      track.scrollLeft = 0;
+      updateSlideIndicators(0);
     }
 
     function openLightbox(src, pushHistory = false) {
